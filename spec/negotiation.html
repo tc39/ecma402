@@ -305,8 +305,8 @@
         1. Let _matcher_ be ? GetStringOption(_options_, *"localeMatcher"*, ~coerce~, « *"lookup"*, *"best fit"* », *"best fit"*).
         1. Let _opt_ be the Record { [[localeMatcher]]: _matcher_ }.
         1. For each Resolution Option Descriptor _desc_ of _ctor_.[[ResolutionOptionDescriptors]], do
-          1. If _desc_ has a [[Type]] field, let _type_ be _desc_.[[Type]]. Otherwise, let _type_ be ~string~.
-          1. If _desc_ has a [[Values]] field, let _values_ be _desc_.[[Values]]. Otherwise, let _values_ be ~any~.
+          1. If _desc_ has a [[Type]] field, let _type_ be _desc_.[[Type]]; else let _type_ be ~string~.
+          1. If _desc_ has a [[Values]] field, let _values_ be _desc_.[[Values]]; else let _values_ be ~any~.
           1. If _type_ is ~boolean~, then
             1. Assert: _values_ is ~any~.
             1. Let _value_ be ? GetBooleanOption(_options_, _desc_.[[Property]], ~coerce~, *undefined*).
