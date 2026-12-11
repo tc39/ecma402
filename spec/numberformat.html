@@ -114,9 +114,8 @@
         1. If _minFD_ is *undefined* and _maxFD_ is *undefined*, let _hasFD_ be *false*; else let _hasFD_ be *true*.
         1. If _roundingPriority_ is *"auto"*, then
           1. Let _needSD_ be _hasSD_.
-          1. If _needSD_ is *true*, let _needFD_ be *false*.
-          1. Else if _hasFD_ is *false* and _notation_ is *"compact"*, let _needFD_ be *false*.
-          1. Else, let _needFD_ be *true*.
+          1. If _notation_ is *"compact"* and _hasFD_ is *false*, let _ignoreFD_ be *true*; else let _ignoreFD_ be *false*.
+          1. If _hasSD_ is *true* or _ignoreFD_ is *true*, let _needFD_ be *false*; else let _needFD_ be *true*.
         1. Else,
           1. Let _needSD_ be *true*.
           1. Let _needFD_ be *true*.
