@@ -1508,7 +1508,7 @@
         1. Let _checkMoreFields_ be *true*.
         1. For each row of <emu-xref href="#table-datetimeformat-range-pattern-record"></emu-xref>, except the header row, in table order, do
           1. Let _fieldName_ be the name given in the Field Name column of the row.
-          1. If _rangePatterns_ has a field whose name is _fieldName_, let _rangePattern_ be _rangePatterns_' field whose name is _fieldName_; else let _rangePattern_ be *undefined*.
+          1. If _rangePatterns_ has a field whose name is _fieldName_, let _rangePattern_ be _rangePatterns_.[[&lt;_fieldName_>]]; else let _rangePattern_ be *undefined*.
           1. If _selectedRangePattern_ is not *undefined* and _rangePattern_ is *undefined*, then
             1. NOTE: Because there is no range pattern for differences at or below this field, no further checks will be performed.
             1. Set _checkMoreFields_ to *false*.
