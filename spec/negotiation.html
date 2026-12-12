@@ -104,21 +104,21 @@
         LookupMatchingLocaleByPrefix (
           _availableLocales_: an Available Locales List,
           _requestedLocales_: a Language Priority List,
-        ): a Record with fields [[locale]] (a Unicode canonicalized locale identifier) and [[extension]] (a Unicode locale extension sequence or ~empty~) or *undefined*
+        ): a Record with fields [[locale]] (a Unicode canonicalized locale identifier), [[requestedLocale]] (a Unicode canonicalized locale identifier), and [[extension]] (a Unicode locale extension sequence or ~empty~), or *undefined*
       </h1>
       <dl class="header">
         <dt>description</dt>
-        <dd>It determines the best element of _availableLocales_ for satisfying _requestedLocales_ using the lookup algorithm defined in <a href="https://www.rfc-editor.org/info/bcp47">BCP 47</a> at <a href="https://www.rfc-editor.org/rfc/rfc4647.html#section-3.4">RFC 4647 section 3.4</a>, ignoring Unicode locale extension sequences. If a non-default match is found, it returns a Record with a [[locale]] field containing the matching language tag from _availableLocales_ and an [[extension]] field containing the Unicode locale extension sequence of the corresponding element of _requestedLocales_ (or ~empty~ if requested language tag has no such sequence).</dd>
+        <dd>It determines the best element of _availableLocales_ for satisfying _requestedLocales_ using the lookup algorithm defined in <a href="https://www.rfc-editor.org/info/bcp47">BCP 47</a> at <a href="https://www.rfc-editor.org/rfc/rfc4647.html#section-3.4">RFC 4647 section 3.4</a>, ignoring Unicode locale extension sequences. If a non-default match is found, it returns a Record with a [[locale]] field containing the matching language tag from _availableLocales_, a [[requestedLocale]] field containing the corresponding element of _requestedLocales_, and an [[extension]] field containing the Unicode locale extension sequence of that element (or ~empty~ if it has no such sequence).</dd>
       </dl>
       <emu-alg>
         1. For each element _locale_ of _requestedLocales_, do
           1. Let _extension_ be ~empty~.
+          1. Let _prefix_ be _locale_.
           1. If _locale_ contains a Unicode locale extension sequence, then
             1. Set _extension_ to the Unicode locale extension sequence of _locale_.
-            1. Set _locale_ to the String value that is _locale_ with any Unicode locale extension sequences removed.
-          1. Let _prefix_ be _locale_.
+            1. Set _prefix_ to the String value that is _locale_ with any Unicode locale extension sequences removed.
           1. Repeat, while _prefix_ is not the empty String,
-            1. If _availableLocales_ contains _prefix_, return the Record { [[locale]]: _prefix_, [[extension]]: _extension_ }.
+            1. If _availableLocales_ contains _prefix_, return the Record { [[locale]]: _prefix_, [[requestedLocale]]: _locale_, [[extension]]: _extension_ }.
             1. If _prefix_ contains *"-"* (code unit 0x002D HYPHEN-MINUS), let _pos_ be the index into _prefix_ of the last occurrence of *"-"*; else let _pos_ be 0.
             1. Repeat, while _pos_ ≥ 2 and the substring of _prefix_ from _pos_ - 2 to _pos_ - 1 is *"-"*,
               1. Set _pos_ to _pos_ - 2.
@@ -136,11 +136,11 @@
         LookupMatchingLocaleByBestFit (
           _availableLocales_: an Available Locales List,
           _requestedLocales_: a Language Priority List,
-        ): a Record with fields [[locale]] (a Unicode canonicalized locale identifier) and [[extension]] (a Unicode locale extension sequence or ~empty~), or *undefined*
+        ): a Record with fields [[locale]] (a Unicode canonicalized locale identifier), [[requestedLocale]] (a Unicode canonicalized locale identifier), and [[extension]] (a Unicode locale extension sequence or ~empty~), or *undefined*
       </h1>
       <dl class="header">
         <dt>description</dt>
-        <dd>It determines the best element of _availableLocales_ for satisfying _requestedLocales_, ignoring Unicode locale extension sequences. The algorithm is implementation dependent, but should produce results that a typical user of the requested locales would consider at least as good as those produced by the LookupMatchingLocaleByPrefix algorithm. If a non-default match is found, it returns a Record with a [[locale]] field containing the matching language tag from _availableLocales_ and an [[extension]] field containing the Unicode locale extension sequence of the corresponding element of _requestedLocales_ (or ~empty~ if requested language tag has no such sequence).</dd>
+        <dd>It determines the best element of _availableLocales_ for satisfying _requestedLocales_, ignoring Unicode locale extension sequences. The algorithm is implementation dependent, but should produce results that a typical user of the requested locales would consider at least as good as those produced by the LookupMatchingLocaleByPrefix algorithm. If a non-default match is found, it returns a Record with a [[locale]] field containing the matching language tag from _availableLocales_, a [[requestedLocale]] field containing the corresponding element of _requestedLocales_, and an [[extension]] field containing the Unicode locale extension sequence of that element (or ~empty~ if it has no such sequence).</dd>
       </dl>
     </emu-clause>
 
@@ -227,14 +227,19 @@
       </h1>
       <dl class="header">
         <dt>description</dt>
-        <dd>It performs "lookup" as defined in <a href="https://www.rfc-editor.org/info/bcp47">BCP 47</a> at <a href="https://www.rfc-editor.org/rfc/rfc4647.html#section-3">RFC 4647 section 3</a>, determining the best element of _availableLocales_ for satisfying _requestedLocales_ using either the LookupMatchingLocaleByBestFit algorithm or LookupMatchingLocaleByPrefix algorithm as specified by _options_.[[localeMatcher]], ignoring Unicode locale extension sequences, and returns a representation of the match that also includes corresponding data from _localeData_ and a resolved value for each element of _relevantExtensionKeys_ (defaulting to data from the matched locale, superseded by data from the requested Unicode locale extension sequence if present and then by data from _options_ if present). If the matched element from _requestedLocales_ contains a Unicode locale extension sequence, it is copied onto the language tag in the [[Locale]] field of the returned Record, omitting any <code>ufield</code> Unicode locale nonterminal whose <code>ukey</code> value is not contained within _relevantExtensionKeys_ or <code>uvalue</code> value is superseded by a different value from _options_.</dd>
+        <dd>It performs "lookup" as defined in <a href="https://www.rfc-editor.org/info/bcp47">BCP 47</a> at <a href="https://www.rfc-editor.org/rfc/rfc4647.html#section-3">RFC 4647 section 3</a>, determining the best element of _availableLocales_ for satisfying _requestedLocales_ using either the LookupMatchingLocaleByBestFit algorithm or LookupMatchingLocaleByPrefix algorithm as specified by _options_.[[localeMatcher]], ignoring Unicode locale extension sequences, and returns a representation of the match that also includes corresponding data from _localeData_ and a resolved value for each element of _relevantExtensionKeys_ (defaulting to data from the matched locale, superseded by data from the requested Unicode locale extension sequence if present and then by data from _options_ if present). The [[Locale]] field of the returned Record is the base name (per GetLocaleBaseName) of the matched element from _requestedLocales_ (or DefaultLocale() if no match is found), with any <code>ufield</code> Unicode locale nonterminal from that element's Unicode locale extension sequence whose <code>ukey</code> value is contained within _relevantExtensionKeys_ and whose supported <code>uvalue</code> value is not superseded by a different value from _options_.</dd>
       </dl>
       <emu-alg>
         1. If _options_.[[localeMatcher]] is *"lookup"*, then
           1. Let _match_ be LookupMatchingLocaleByPrefix(_availableLocales_, _requestedLocales_).
         1. Else,
           1. Let _match_ be LookupMatchingLocaleByBestFit(_availableLocales_, _requestedLocales_).
-        1. If _match_ is *undefined*, set _match_ to the Record { [[locale]]: DefaultLocale(), [[extension]]: ~empty~ }.
+        1. If _match_ is *undefined*, then
+          1. Let _defaultLocale_ be DefaultLocale().
+          1. Set _match_ to the Record { [[locale]]: _defaultLocale_, [[requestedLocale]]: _defaultLocale_, [[extension]]: ~empty~ }.
+          1. Let _resolvedLocale_ be _defaultLocale_.
+        1. Else,
+          1. Let _resolvedLocale_ be GetLocaleBaseName(_match_.[[requestedLocale]]).
         1. Let _foundLocale_ be _match_.[[locale]].
         1. Let _result_ be a new Record.
         1. If _localeData_ is present, then
@@ -277,8 +282,8 @@
           1. Set _result_.[[&lt;_key_>]] to _value_.
         1. If _retainedUfields_ is not empty, then
           1. Let _supportedAttributes_ be an empty List of Strings.
-          1. Set _foundLocale_ to InsertUnicodeExtensionAndCanonicalize(_foundLocale_, _supportedAttributes_, _retainedUfields_).
-        1. Set _result_.[[Locale]] to _foundLocale_.
+          1. Set _resolvedLocale_ to InsertUnicodeExtensionAndCanonicalize(_resolvedLocale_, _supportedAttributes_, _retainedUfields_).
+        1. Set _result_.[[Locale]] to _resolvedLocale_.
         1. Return _result_.
       </emu-alg>
     </emu-clause>
