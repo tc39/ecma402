@@ -714,13 +714,13 @@
       <h1>
         FormatNumericHours (
           _durationFormat_: a DurationFormat object,
-          _hoursValue_: an integer,
+          _hoursValue_: an integer or ~negative-zero~,
           _signDisplayed_: a Boolean,
         ): a List of Records
       </h1>
       <dl class="header">
         <dt>description</dt>
-        <dd>_hoursValue_ is an integer indicating a number of hours. It creates the parts for _hoursValue_ according to the effective locale and the formatting options of _durationFormat_.</dd>
+        <dd>_hoursValue_ indicates a number of hours. It creates the parts for _hoursValue_ according to the effective locale and the formatting options of _durationFormat_.</dd>
       </dl>
 
       <emu-alg>
@@ -747,14 +747,14 @@
       <h1>
         FormatNumericMinutes (
           _durationFormat_: a DurationFormat Object,
-          _minutesValue_: an integer,
+          _minutesValue_: an integer or ~negative-zero~,
           _hoursDisplayed_: a Boolean,
           _signDisplayed_: a Boolean,
         ): a List of Records
       </h1>
       <dl class="header">
         <dt>description</dt>
-        <dd>_minutesValue_ is an integer indicating a number of minutes. It creates the parts for _minutesValue_ according to the effective locale and the formatting options of _durationFormat_.</dd>
+        <dd>_minutesValue_ indicates a number of minutes. It creates the parts for _minutesValue_ according to the effective locale and the formatting options of _durationFormat_.</dd>
       </dl>
 
       <emu-alg>
