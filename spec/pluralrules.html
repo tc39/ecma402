@@ -122,9 +122,9 @@
           1. If _value_ is not *undefined*, then
             1. If there is a Conversion value in the current row, then
               1. Let _conversion_ be the Conversion value of the current row.
-              1. Assert: _conversion_ is ~number~, ~minimum~, or ~maximum~.
+              1. Assert: _conversion_ is ~number~ and _value_ is an integer, or _conversion_ is either ~minimum~ or ~maximum~ and _value_ is a two-element List of integers.
               1. If _conversion_ is ~minimum~, set _value_ to _value_[0].
-              1. Else if _conversion_ is ~maximum~, set _value_ to _value_[1].
+              1. If _conversion_ is ~maximum~, set _value_ to _value_[1].
               1. Set _value_ to 𝔽(_value_).
             1. Perform ! CreateDataPropertyOrThrow(_options_, _propertyKey_, _value_).
         1. Return _options_.

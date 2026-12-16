@@ -318,9 +318,9 @@
           1. If _value_ is not *undefined*, then
             1. If there is a Conversion value in the current row, then
               1. Let _conversion_ be the Conversion value of the current row.
-              1. Assert: _conversion_ is ~number~, ~minimum~, or ~maximum~.
+              1. Assert: _conversion_ is ~number~ and _value_ is an integer, or _conversion_ is either ~minimum~ or ~maximum~ and _value_ is a two-element List of integers.
               1. If _conversion_ is ~minimum~, set _value_ to _value_[0].
-              1. Else if _conversion_ is ~maximum~, set _value_ to _value_[1].
+              1. If _conversion_ is ~maximum~, set _value_ to _value_[1].
               1. Set _value_ to 𝔽(_value_).
             1. Perform ! CreateDataPropertyOrThrow(_options_, _propertyKey_, _value_).
         1. Return _options_.
@@ -703,15 +703,13 @@
           1. If _sign_ is ~negative~, then
             1. Set _x_ to -_x_.
         1. Let _unsignedRoundingMode_ be GetUnsignedRoundingMode(_intlObj_.[[RoundingMode]], _sign_).
-        1. Let _significantDigitRange_ be _intlObj_.[[SignificantDigitRange]].
-        1. Let _fractionDigitRange_ be _intlObj_.[[FractionDigitRange]].
         1. If _intlObj_.[[RoundingType]] is ~significant-digits~, then
-          1. Let _result_ be ToRawPrecision(_x_, _significantDigitRange_[0], _significantDigitRange_[1], _unsignedRoundingMode_).
+          1. Let _result_ be ToRawPrecision(_x_, _intlObj_.[[SignificantDigitRange]], _unsignedRoundingMode_).
         1. Else if _intlObj_.[[RoundingType]] is ~fraction-digits~, then
-          1. Let _result_ be ToRawFixed(_x_, _fractionDigitRange_[0], _fractionDigitRange_[1], _intlObj_.[[RoundingIncrement]], _unsignedRoundingMode_).
+          1. Let _result_ be ToRawFixed(_x_, _intlObj_.[[FractionDigitRange]], _intlObj_.[[RoundingIncrement]], _unsignedRoundingMode_).
         1. Else,
-          1. Let _significantResult_ be ToRawPrecision(_x_, _significantDigitRange_[0], _significantDigitRange_[1], _unsignedRoundingMode_).
-          1. Let _fractionResult_ be ToRawFixed(_x_, _fractionDigitRange_[0], _fractionDigitRange_[1], _intlObj_.[[RoundingIncrement]], _unsignedRoundingMode_).
+          1. Let _significantResult_ be ToRawPrecision(_x_, _intlObj_.[[SignificantDigitRange]], _unsignedRoundingMode_).
+          1. Let _fractionResult_ be ToRawFixed(_x_, _intlObj_.[[FractionDigitRange]], _intlObj_.[[RoundingIncrement]], _unsignedRoundingMode_).
           1. If _fractionResult_.[[RoundingMagnitude]] &lt; _significantResult_.[[RoundingMagnitude]], let _fixedIsMorePrecise_ be *true*; else let _fixedIsMorePrecise_ be *false*.
           1. If _intlObj_.[[RoundingType]] is ~more-precision~ and _fixedIsMorePrecise_ is *true*, then
             1. Let _result_ be _fractionResult_.
@@ -1282,8 +1280,7 @@
       <h1>
         ToRawPrecision (
           _x_: a non-negative mathematical value,
-          _minPrecision_: an integer in the inclusive interval from 1 to 21,
-          _maxPrecision_: an integer in the inclusive interval from 1 to 21,
+          _significantDigitRange_: a List of positive integers,
           _unsignedRoundingMode_: a specification type from the Unsigned Rounding Mode column of <emu-xref href="#table-intl-unsigned-rounding-modes"></emu-xref>,
         ): a Record with fields [[FormattedString]] (a String), [[RoundedNumber]] (a mathematical value), [[IntegerDigitsCount]] (an integer), and [[RoundingMagnitude]] (an integer)
       </h1>
@@ -1298,6 +1295,10 @@
         </dd>
       </dl>
       <emu-alg>
+        1. Assert: _significantDigitRange_ has exactly two elements.
+        1. Let _minPrecision_ be _significantDigitRange_[0].
+        1. Let _maxPrecision_ be _significantDigitRange_[1].
+        1. Assert: 1 ≤ _minPrecision_ ≤ _maxPrecision_ ≤ 21.
         1. Let _p_ be _maxPrecision_.
         1. If _x_ = 0, then
           1. Let _m_ be the String consisting of _p_ occurrences of the code unit 0x0030 (DIGIT ZERO).
@@ -1339,8 +1340,7 @@
       <h1>
         ToRawFixed (
           _x_: a non-negative mathematical value,
-          _minFraction_: an integer in the inclusive interval from 0 to 100,
-          _maxFraction_: an integer in the inclusive interval from 0 to 100,
+          _fractionDigitRange_: a List of non-negative integers,
           _roundingIncrement_: an integer,
           _unsignedRoundingMode_: a specification type from the Unsigned Rounding Mode column of <emu-xref href="#table-intl-unsigned-rounding-modes"></emu-xref>,
         ): a Record with fields [[FormattedString]] (a String), [[RoundedNumber]] (a mathematical value), [[IntegerDigitsCount]] (an integer), and [[RoundingMagnitude]] (an integer)
@@ -1355,6 +1355,10 @@
         </dd>
       </dl>
       <emu-alg>
+        1. Assert: _fractionDigitRange_ has exactly two elements.
+        1. Let _minFraction_ be _fractionDigitRange_[0].
+        1. Let _maxFraction_ be _fractionDigitRange_[1].
+        1. Assert: 0 ≤ _minFraction_ ≤ _maxFraction_ ≤ 100.
         1. Let _f_ be _maxFraction_.
         1. [declared="n1,r1"] Let _n1_ be an integer and _r1_ a mathematical value, with <emu-eqn>_r1_ = ToRawFixedFn(_n1_, _f_)</emu-eqn>, such that <emu-eqn>_n1_ modulo _roundingIncrement_ = 0</emu-eqn>, <emu-eqn>_r1_ ≤ _x_</emu-eqn>, and _r1_ is maximized.
         1. [declared="n2,r2"] Let _n2_ be an integer and _r2_ a mathematical value, with <emu-eqn>_r2_ = ToRawFixedFn(_n2_, _f_)</emu-eqn>, such that <emu-eqn>_n2_ modulo _roundingIncrement_ = 0</emu-eqn>, <emu-eqn>_r2_ ≥ _x_</emu-eqn>, and _r2_ is minimized.
