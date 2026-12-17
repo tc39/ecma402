@@ -19,7 +19,7 @@
 
       <emu-alg>
         1. If NewTarget is *undefined*, let _newTarget_ be the active function object; else let _newTarget_ be NewTarget.
-        1. Let _numberFormat_ be ? OrdinaryCreateFromConstructor(_newTarget_, *"%Intl.NumberFormat.prototype%"*, « [[InitializedNumberFormat]], [[Locale]], [[LocaleData]], [[NumberingSystem]], [[Style]], [[Unit]], [[UnitDisplay]], [[Currency]], [[CurrencyDisplay]], [[CurrencySign]], [[MinimumIntegerDigits]], [[FractionDigitRange]], [[SignificantDigitRange]], [[RoundingType]], [[Notation]], [[CompactDisplay]], [[UseGrouping]], [[SignDisplay]], [[RoundingIncrement]], [[RoundingMode]], [[ComputedRoundingPriority]], [[TrailingZeroDisplay]], [[BoundFormat]] »).
+        1. Let _numberFormat_ be ? OrdinaryCreateFromConstructor(_newTarget_, *"%Intl.NumberFormat.prototype%"*, « [[InitializedNumberFormat]], [[Locale]], [[LocaleData]], [[NumberingSystem]], [[Style]], [[Unit]], [[UnitDisplay]], [[Currency]], [[CurrencyDisplay]], [[CurrencySign]], [[MinimumIntegerDigits]], [[FractionDigitBounds]], [[SignificantDigitBounds]], [[RoundingType]], [[Notation]], [[CompactDisplay]], [[UseGrouping]], [[SignDisplay]], [[RoundingIncrement]], [[RoundingMode]], [[ComputedRoundingPriority]], [[TrailingZeroDisplay]], [[BoundFormat]] »).
         1. Let _optionsResolution_ be ? ResolveOptions(%Intl.NumberFormat%, %Intl.NumberFormat%.[[LocaleData]], _locales_, _options_, « ~coerce-options~ »).
         1. Set _options_ to _optionsResolution_.[[Options]].
         1. Let _resolvedLocale_ be _optionsResolution_.[[ResolvedLocale]].
@@ -123,9 +123,9 @@
           1. If _hasSD_ is *true*, then
             1. Let _resolvedMinSD_ be ? DefaultNumberOption(_minSD_, 1, 21, 1).
             1. Let _resolvedMaxSD_ be ? DefaultNumberOption(_maxSD_, _resolvedMinSD_, 21, 21).
-            1. Set _intlObj_.[[SignificantDigitRange]] to « _resolvedMinSD_, _resolvedMaxSD_ ».
+            1. Set _intlObj_.[[SignificantDigitBounds]] to (_resolvedMinSD_, _resolvedMaxSD_).
           1. Else,
-            1. Set _intlObj_.[[SignificantDigitRange]] to « 1, 21 ».
+            1. Set _intlObj_.[[SignificantDigitBounds]] to (1, 21).
         1. If _needFD_ is *true*, then
           1. If _hasFD_ is *true*, then
             1. Let _resolvedMinFD_ be ? DefaultNumberOption(_minFD_, 0, 100, *undefined*).
@@ -133,12 +133,12 @@
             1. If _resolvedMinFD_ is *undefined*, set _resolvedMinFD_ to min(_minFDDefault_, _resolvedMaxFD_).
             1. Else if _resolvedMaxFD_ is *undefined*, set _resolvedMaxFD_ to max(_maxFDDefault_, _resolvedMinFD_).
             1. Else if _resolvedMinFD_ > _resolvedMaxFD_, throw a *RangeError* exception.
-            1. Set _intlObj_.[[FractionDigitRange]] to « _resolvedMinFD_, _resolvedMaxFD_ ».
+            1. Set _intlObj_.[[FractionDigitBounds]] to (_resolvedMinFD_, _resolvedMaxFD_).
           1. Else,
-            1. Set _intlObj_.[[FractionDigitRange]] to « _minFDDefault_, _maxFDDefault_ ».
+            1. Set _intlObj_.[[FractionDigitBounds]] to (_minFDDefault_, _maxFDDefault_).
         1. If _needSD_ is *false* and _needFD_ is *false*, then
-          1. Set _intlObj_.[[FractionDigitRange]] to « 0, 0 ».
-          1. Set _intlObj_.[[SignificantDigitRange]] to « 1, 2 ».
+          1. Set _intlObj_.[[FractionDigitBounds]] to (0, 0).
+          1. Set _intlObj_.[[SignificantDigitBounds]] to (1, 2).
           1. Set _intlObj_.[[RoundingType]] to ~more-precision~.
           1. Set _intlObj_.[[ComputedRoundingPriority]] to *"morePrecision"*.
         1. Else if _roundingPriority_ is *"morePrecision"*, then
@@ -155,8 +155,8 @@
           1. Set _intlObj_.[[ComputedRoundingPriority]] to *"auto"*.
         1. If _roundingIncrement_ is not 1, then
           1. If _intlObj_.[[RoundingType]] is not ~fraction-digits~, throw a *TypeError* exception.
-          1. Let _fractionDigitRange_ be _intlObj_.[[FractionDigitRange]].
-          1. If _fractionDigitRange_[0] is not _fractionDigitRange_[1], throw a *RangeError* exception.
+          1. Let _fractionDigitBounds_ be _intlObj_.[[FractionDigitBounds]].
+          1. If the first element of _fractionDigitBounds_ is not the second element of _fractionDigitBounds_, throw a *RangeError* exception.
         1. Return ~unused~.
       </emu-alg>
     </emu-clause>
@@ -318,9 +318,9 @@
           1. If _value_ is not *undefined*, then
             1. If there is a Conversion value in the current row, then
               1. Let _conversion_ be the Conversion value of the current row.
-              1. Assert: _conversion_ is ~number~ and _value_ is an integer, or _conversion_ is either ~minimum~ or ~maximum~ and _value_ is a two-element List of integers.
-              1. If _conversion_ is ~minimum~, set _value_ to _value_[0].
-              1. If _conversion_ is ~maximum~, set _value_ to _value_[1].
+              1. Assert: _conversion_ is ~number~ and _value_ is an integer, or _conversion_ is either ~minimum~ or ~maximum~ and _value_ is a pair of integers.
+              1. If _conversion_ is ~minimum~, set _value_ to the first element of _value_.
+              1. If _conversion_ is ~maximum~, set _value_ to the second element of _value_.
               1. Set _value_ to 𝔽(_value_).
             1. Perform ! CreateDataPropertyOrThrow(_options_, _propertyKey_, _value_).
         1. Return _options_.
@@ -382,22 +382,22 @@
             <td>~number~</td>
           </tr>
           <tr>
-            <td>[[FractionDigitRange]]</td>
+            <td>[[FractionDigitBounds]]</td>
             <td>*"minimumFractionDigits"*</td>
             <td>~minimum~</td>
           </tr>
           <tr>
-            <td>[[FractionDigitRange]]</td>
+            <td>[[FractionDigitBounds]]</td>
             <td>*"maximumFractionDigits"*</td>
             <td>~maximum~</td>
           </tr>
           <tr>
-            <td>[[SignificantDigitRange]]</td>
+            <td>[[SignificantDigitBounds]]</td>
             <td>*"minimumSignificantDigits"*</td>
             <td>~minimum~</td>
           </tr>
           <tr>
-            <td>[[SignificantDigitRange]]</td>
+            <td>[[SignificantDigitBounds]]</td>
             <td>*"maximumSignificantDigits"*</td>
             <td>~maximum~</td>
           </tr>
@@ -540,10 +540,10 @@
       <li>[[Unit]] is a core unit identifier. It is only used when [[Style]] has the value *"unit"*.</li>
       <li>[[UnitDisplay]] is one of the String values *"short"*, *"narrow"*, or *"long"*, specifying whether to display the unit as a symbol, narrow symbol, or localized long name if formatting with the *"unit"* style. It is only used when [[Style]] has the value *"unit"*.</li>
       <li>[[MinimumIntegerDigits]] is a non-negative integer indicating the minimum integer digits to be used. Numbers will be padded with leading zeroes if necessary.</li>
-      <li>[[FractionDigitRange]] is either *undefined* or a two-element List of non-negative integers indicating the minimum and maximum numbers of fraction digits, respectively. It is *undefined* if and only if [[RoundingType]] is ~significant-digits~. Numbers will be rounded or padded with trailing zeroes if necessary.</li>
-      <li>[[SignificantDigitRange]] is either *undefined* or a two-element List of positive integers indicating the minimum and maximum numbers of significant digits, respectively. It is *undefined* if and only if [[RoundingType]] is ~fraction-digits~. When rounding to significant digits, the formatter uses as many fraction digits as are required to display the specified number of significant digits.</li>
+      <li>[[FractionDigitBounds]] is either *undefined* or a pair of non-negative integers indicating the minimum and maximum numbers of fraction digits, respectively. It is *undefined* if and only if [[RoundingType]] is ~significant-digits~. Numbers will be rounded or padded with trailing zeroes if necessary.</li>
+      <li>[[SignificantDigitBounds]] is either *undefined* or a pair of positive integers indicating the minimum and maximum numbers of significant digits, respectively. It is *undefined* if and only if [[RoundingType]] is ~fraction-digits~. When rounding to significant digits, the formatter uses as many fraction digits as are required to display the specified number of significant digits.</li>
       <li>[[UseGrouping]] is a Boolean or String value indicating the conditions under which a grouping separator should be used. The positions of grouping separators, and whether to display grouping separators for a formatted number, is implementation-defined. A value *"always"* hints the implementation to display grouping separators if possible; *"min2"*, if there are at least 2 digits in a group; *"auto"*, if the locale prefers to use grouping separators for the formatted number. A value *false* disables grouping separators.</li>
-      <li>[[RoundingType]] is one of the values ~fraction-digits~, ~significant-digits~, ~more-precision~, or ~less-precision~, indicating which rounding strategy to use. If ~fraction-digits~, formatted numbers are rounded according to [[FractionDigitRange]]. If ~significant-digits~, formatted numbers are rounded according to [[SignificantDigitRange]]. If ~more-precision~ or ~less-precision~, both ranges are used and the result is selected as described in <emu-xref href="#sec-formatnumerictostring"></emu-xref>. [[RoundingType]] is derived from the *"roundingPriority"* option.</li>
+      <li>[[RoundingType]] is one of the values ~fraction-digits~, ~significant-digits~, ~more-precision~, or ~less-precision~, indicating which rounding strategy to use. If ~fraction-digits~, formatted numbers are rounded according to [[FractionDigitBounds]]. If ~significant-digits~, formatted numbers are rounded according to [[SignificantDigitBounds]]. If ~more-precision~ or ~less-precision~, both pairs are used and the result is selected as described in <emu-xref href="#sec-formatnumerictostring"></emu-xref>. [[RoundingType]] is derived from the *"roundingPriority"* option.</li>
       <li>[[ComputedRoundingPriority]] is one of the String values *"auto"*, *"morePrecision"*, or *"lessPrecision"*. It is only used in <emu-xref href="#sec-intl.numberformat.prototype.resolvedoptions"></emu-xref> to convert [[RoundingType]] back to a valid *"roundingPriority"* option.</li>
       <li>[[Notation]] is one of the String values *"standard"*, *"scientific"*, *"engineering"*, or *"compact"*, specifying whether the formatted number should be displayed without scaling, scaled to the units place with the power of ten in scientific notation, scaled to the nearest thousand with the power of ten in scientific notation, or scaled to the nearest ILD compact decimal notation power of ten with the corresponding compact decimal notation affix.</li>
       <li>[[CompactDisplay]] is one of *"short"*, *"long"*, or *undefined*, specifying whether to display compact notation affixes in short form ("5K") or long form ("5 thousand"). It is *undefined* if and only if [[Notation]] has a value other than *"compact"*.</li>
@@ -551,7 +551,7 @@
         [[SignDisplay]] is one of the String values *"auto"*, *"always"*, *"never"*, *"exceptZero"*, or *"negative"*, specifying when to include a sign (with non-*"auto"* options respectively corresponding with inclusion always, never, only for non-zero numbers, or only for non-zero negative numbers).
         In scientific notation, this slot affects the sign display of the mantissa but not the exponent.
       </li>
-      <li>[[RoundingIncrement]] is an integer that evenly divides 10, 100, 1000, or 10000 into tenths, fifths, quarters, or halves. It indicates the increment at which rounding should take place relative to the calculated rounding magnitude. For example, if [[FractionDigitRange]] is « 2, 2 » and [[RoundingIncrement]] is 5, then formatted numbers are rounded to the nearest 0.05 ("nickel rounding").</li>
+      <li>[[RoundingIncrement]] is an integer that evenly divides 10, 100, 1000, or 10000 into tenths, fifths, quarters, or halves. It indicates the increment at which rounding should take place relative to the calculated rounding magnitude. For example, if [[FractionDigitBounds]] is (2, 2) and [[RoundingIncrement]] is 5, then formatted numbers are rounded to the nearest 0.05 ("nickel rounding").</li>
       <li>[[RoundingMode]] is a <dfn id="rounding-mode">rounding mode</dfn>, one of the String values in the Identifier column of <emu-xref href="#table-intl-rounding-modes"></emu-xref>.</li>
       <li>[[TrailingZeroDisplay]] is one of the String values *"auto"* or *"stripIfInteger"*, indicating whether to strip trailing zeros if the formatted number is an integer (i.e., has no non-zero fraction digit).</li>
     </ul>
@@ -693,7 +693,7 @@
         <dd>It rounds _x_ to an Intl mathematical value according to the internal slots of _intlObj_. The [[RoundedNumber]] field contains the rounded result value and the [[FormattedString]] field contains a String value representation of that result formatted according to the internal slots of _intlObj_.</dd>
       </dl>
       <emu-alg>
-        1. Assert: _intlObj_ has [[RoundingMode]], [[RoundingType]], [[SignificantDigitRange]], [[MinimumIntegerDigits]], [[FractionDigitRange]], [[RoundingIncrement]], and [[TrailingZeroDisplay]] internal slots.
+        1. Assert: _intlObj_ has [[RoundingMode]], [[RoundingType]], [[SignificantDigitBounds]], [[MinimumIntegerDigits]], [[FractionDigitBounds]], [[RoundingIncrement]], and [[TrailingZeroDisplay]] internal slots.
         1. If _x_ is ~negative-zero~, then
           1. Let _sign_ be ~negative~.
           1. Set _x_ to 0.
@@ -704,12 +704,12 @@
             1. Set _x_ to -_x_.
         1. Let _unsignedRoundingMode_ be GetUnsignedRoundingMode(_intlObj_.[[RoundingMode]], _sign_).
         1. If _intlObj_.[[RoundingType]] is ~significant-digits~, then
-          1. Let _result_ be ToRawPrecision(_x_, _intlObj_.[[SignificantDigitRange]], _unsignedRoundingMode_).
+          1. Let _result_ be ToRawPrecision(_x_, _intlObj_.[[SignificantDigitBounds]], _unsignedRoundingMode_).
         1. Else if _intlObj_.[[RoundingType]] is ~fraction-digits~, then
-          1. Let _result_ be ToRawFixed(_x_, _intlObj_.[[FractionDigitRange]], _intlObj_.[[RoundingIncrement]], _unsignedRoundingMode_).
+          1. Let _result_ be ToRawFixed(_x_, _intlObj_.[[FractionDigitBounds]], _intlObj_.[[RoundingIncrement]], _unsignedRoundingMode_).
         1. Else,
-          1. Let _significantResult_ be ToRawPrecision(_x_, _intlObj_.[[SignificantDigitRange]], _unsignedRoundingMode_).
-          1. Let _fractionResult_ be ToRawFixed(_x_, _intlObj_.[[FractionDigitRange]], _intlObj_.[[RoundingIncrement]], _unsignedRoundingMode_).
+          1. Let _significantResult_ be ToRawPrecision(_x_, _intlObj_.[[SignificantDigitBounds]], _unsignedRoundingMode_).
+          1. Let _fractionResult_ be ToRawFixed(_x_, _intlObj_.[[FractionDigitBounds]], _intlObj_.[[RoundingIncrement]], _unsignedRoundingMode_).
           1. If _fractionResult_.[[RoundingMagnitude]] &lt; _significantResult_.[[RoundingMagnitude]], let _fixedIsMorePrecise_ be *true*; else let _fixedIsMorePrecise_ be *false*.
           1. If _intlObj_.[[RoundingType]] is ~more-precision~ and _fixedIsMorePrecise_ is *true*, then
             1. Let _result_ be _fractionResult_.
@@ -1280,7 +1280,7 @@
       <h1>
         ToRawPrecision (
           _x_: a non-negative mathematical value,
-          _significantDigitRange_: a List of positive integers,
+          _significantDigitBounds_: a pair of positive integers,
           _unsignedRoundingMode_: a specification type from the Unsigned Rounding Mode column of <emu-xref href="#table-intl-unsigned-rounding-modes"></emu-xref>,
         ): a Record with fields [[FormattedString]] (a String), [[RoundedNumber]] (a mathematical value), [[IntegerDigitsCount]] (an integer), and [[RoundingMagnitude]] (an integer)
       </h1>
@@ -1295,9 +1295,8 @@
         </dd>
       </dl>
       <emu-alg>
-        1. Assert: _significantDigitRange_ has exactly two elements.
-        1. Let _minPrecision_ be _significantDigitRange_[0].
-        1. Let _maxPrecision_ be _significantDigitRange_[1].
+        1. Let _minPrecision_ be the first element of _significantDigitBounds_.
+        1. Let _maxPrecision_ be the second element of _significantDigitBounds_.
         1. Assert: 1 ≤ _minPrecision_ ≤ _maxPrecision_ ≤ 21.
         1. Let _p_ be _maxPrecision_.
         1. If _x_ = 0, then
@@ -1340,7 +1339,7 @@
       <h1>
         ToRawFixed (
           _x_: a non-negative mathematical value,
-          _fractionDigitRange_: a List of non-negative integers,
+          _fractionDigitBounds_: a pair of non-negative integers,
           _roundingIncrement_: an integer,
           _unsignedRoundingMode_: a specification type from the Unsigned Rounding Mode column of <emu-xref href="#table-intl-unsigned-rounding-modes"></emu-xref>,
         ): a Record with fields [[FormattedString]] (a String), [[RoundedNumber]] (a mathematical value), [[IntegerDigitsCount]] (an integer), and [[RoundingMagnitude]] (an integer)
@@ -1355,9 +1354,8 @@
         </dd>
       </dl>
       <emu-alg>
-        1. Assert: _fractionDigitRange_ has exactly two elements.
-        1. Let _minFraction_ be _fractionDigitRange_[0].
-        1. Let _maxFraction_ be _fractionDigitRange_[1].
+        1. Let _minFraction_ be the first element of _fractionDigitBounds_.
+        1. Let _maxFraction_ be the second element of _fractionDigitBounds_.
         1. Assert: 0 ≤ _minFraction_ ≤ _maxFraction_ ≤ 100.
         1. Let _f_ be _maxFraction_.
         1. [declared="n1,r1"] Let _n1_ be an integer and _r1_ a mathematical value, with <emu-eqn>_r1_ = ToRawFixedFn(_n1_, _f_)</emu-eqn>, such that <emu-eqn>_n1_ modulo _roundingIncrement_ = 0</emu-eqn>, <emu-eqn>_r1_ ≤ _x_</emu-eqn>, and _r1_ is maximized.
