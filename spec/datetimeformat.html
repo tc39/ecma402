@@ -1114,7 +1114,7 @@
   <emu-clause id="sec-datetimeformat-abstracts">
     <h1>Abstract Operations for DateTimeFormat Objects</h1>
 
-    <p>Several DateTimeFormat algorithms use values from the following table, which provides internal slots, property names and allowable values for the components of date and time formats:</p>
+    <p>Several DateTimeFormat algorithms use values from the following table, which provides field names, property names and allowable values for the components of date and time formats:</p>
 
     <emu-table id="table-datetimeformat-components">
       <emu-caption>Components of date and time formats</emu-caption>
@@ -1361,10 +1361,10 @@
             1. Let _value_ be _dateTimeFormat_.[[TimeZone]].
             1. Let _formattedValue_ be an ILD String representing _value_ in the form given by _fieldFormat_. Its value may depend on the value of the [[InDST]] field of _localTime_ if _fieldFormat_ is *"short"*, *"long"*, *"shortOffset"*, or *"longOffset"*. If the implementation does not have such a localized representation of _fieldFormat_, then use _value_ itself.
             1. Append the Record { [[Type]]: _partType_, [[Value]]: _formattedValue_ } to _result_.
-          1. Else if _partType_ matches a Property column of the row in <emu-xref href="#table-datetimeformat-components"></emu-xref>, then
+          1. Else if _partType_ matches the Property value of a row in <emu-xref href="#table-datetimeformat-components"></emu-xref>, then
             1. Assert: _format_ has a field [[&lt;_partType_>]].
             1. Let _fieldFormat_ be _format_.[[&lt;_partType_>]].
-            1. Let _value_ be the value of _localTime_'s field whose name is the Internal Slot column of the matching row.
+            1. Let _value_ be the value of _localTime_'s field whose name is given in the Field Name column of the matching row.
             1. If _partType_ is *"year"* and _value_ ≤ 0, set _value_ to 1 - _value_.
             1. If _partType_ is *"month"*, set _value_ to _value_ + 1.
             1. If _partType_ is *"hour"* and _dateTimeFormat_.[[HourCycle]] is *"h11"* or *"h12"*, then
